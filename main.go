@@ -3,6 +3,6 @@ package main
 import "fmt"
 
 func main() {
-    var num int = "hello"
+    var num string = "hello"
     fmt.Println(num)
 }
