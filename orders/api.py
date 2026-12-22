@@ -33,8 +33,8 @@ def get_order(order_id):
 @login_required
 def get_invoice(invoice_id):
     rows = query(
-        "SELECT id, order_id, customer_name, billing_address, total FROM invoices WHERE id = %s",
-        (invoice_id,),
+        "SELECT id, order_id, customer_name, billing_address, total FROM invoices WHERE id = %s AND tenant_id = %s",
+        (invoice_id, g.tenant_id),
     )
     if not rows:
         abort(404)
