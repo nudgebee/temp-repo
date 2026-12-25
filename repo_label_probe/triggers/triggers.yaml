@@ -1,0 +1,5 @@
+triggers:
+  - name: probe
+    type: schedule
+    params:
+      cron: "0 3 * * *"              # formality only; use Run now to actually test

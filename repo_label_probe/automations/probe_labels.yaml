@@ -1,0 +1,42 @@
+# One of the bee's automations: the agent can run it during its run. No risk line: the
+# platform computes the tier from the steps. Tier: unrestricted (scm.github.cli runs a script):
+# asks first everywhere unless the admin sets otherwise.
+#
+# "repositories" names exactly the repo this step may touch (#45400): runbook-server mints the
+# GitHub App installation token scoped to just that repo, so GitHub itself refuses any other
+# repository whatever the command does — the real boundary this probe is meant to exercise.
+summary: List, create, edit and delete a throwaway label on one declared repository.
+slug: repo_label_probe__probe_labels
+name: "Probe repo-scoped label access"
+description: "Lists labels, creates one, edits it, then deletes it, on exactly the repository this step declares. Fails loudly (gh's own exit code and message) if GitHub refuses any of it."
+version: 1.0.0
+definition:
+  version: "v1"
+  inputs:
+    - { id: repo, type: string, required: true, description: "Repository to probe, as owner/name" }
+  triggers:
+    - type: manual
+  tasks:
+    - id: probe
+      type: scm.github.cli
+      params:
+        integration_id: "{{ Install.integrations.repos.id }}"
+        repositories: ["{{ Inputs.repo }}"]
+        # Inputs reach the script base64-encoded and are checked before use, so no
+        # input can change the commands that run.
+        command: |
+          set -euo pipefail
+          dec() { printf %s "$1" | base64 -d; }
+          REPO=$(dec '{{ Inputs.repo | b64encode }}')
+          [[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "repo must be owner/name"; exit 1; }
+          LABEL="nudgebee-probe-$(date +%s)"
+          echo "== list (read) =="
+          gh label list --repo "$REPO" --limit 5
+          echo "== create (write) =="
+          gh label create "$LABEL" --repo "$REPO" --color BFD4F2 --description "Nudgebee repo-scope probe; safe to delete" --force
+          echo "== edit (write) =="
+          gh label edit "$LABEL" --repo "$REPO" --description "Nudgebee repo-scope probe - edited"
+          echo "== delete (write, cleanup) =="
+          gh label delete "$LABEL" --repo "$REPO" --yes
+          echo "label_access_ok: $LABEL on $REPO"
+  timeout: "5m"

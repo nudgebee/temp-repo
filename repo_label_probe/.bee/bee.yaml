@@ -1,0 +1,34 @@
+schema: bee/v1
+name: repo_label_probe                  # canonical: snake_case, fixed forever
+display_name: Repo Label Probe
+version: 1.0.0
+description: Verifies that a task agent's repo-scoped GitHub access covers label operations (list, create, edit, delete) end to end, on exactly the repository its step declares.
+author: { name: Nudgebee }
+
+install:
+  scope: [environment]                  # no k8s/cloud account needed; it only touches GitHub
+
+integrations:
+  - id: repos
+    types: [github]
+    access: write
+    required: true
+    why: Lists, creates, edits and deletes a throwaway label on the declared repository to verify repo-scoped label access.
+
+settings:
+  report_channel:
+    type: channel
+    title: Report channel
+    description: Where the bee reports its probe result.
+    required: false
+
+output:                                 # summary, evidence and runs are built in
+  verdict: { enum: [label_access_ok, label_access_denied, error] }
+
+report:
+  channel: report_channel
+
+budget:
+  max_tokens_per_run: 50000
+  max_runs_per_day: 20
+  timeout: 5m
