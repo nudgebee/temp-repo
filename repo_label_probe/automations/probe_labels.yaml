@@ -2,14 +2,19 @@
 # platform computes the tier from the steps. Tier: unrestricted (scm.github.cli runs a script):
 # asks first everywhere unless the admin sets otherwise.
 #
-# "repositories" names exactly the repo this step may touch (#45400): runbook-server mints the
-# GitHub App installation token scoped to just that repo, so GitHub itself refuses any other
-# repository whatever the command does — the real boundary this probe is meant to exercise.
-summary: List, create, edit and delete a throwaway label on one declared repository.
+# No "repositories" param here on purpose: it narrows the step's own GitHub App installation
+# token (#45400), which only an integration that signs in as a GitHub App can do — a token (PAT)
+# integration fails the step outright with scm.ErrTokenScopeNeedsApp the moment it's set, before
+# this probe even runs. Against a PAT integration, the only repo boundary this step can exercise
+# is the custom role's own grant (authorizeGithubRepos): a role scoped to some repos still refuses
+# a scm.github.cli step with no declared repositories, so a repo-scoped PAT integration cannot run
+# this step at all; proving the repo restriction against a PAT integration needs a different step
+# type (e.g. scm.github.open_pull_request), or a GitHub App integration for this one.
+summary: List, create, edit and delete a throwaway label on one repository.
 slug: repo_label_probe__probe_labels
 name: "Probe repo-scoped label access"
-description: "Lists labels, creates one, edits it, then deletes it, on exactly the repository this step declares. Fails loudly (gh's own exit code and message) if GitHub refuses any of it."
-version: 1.0.0
+description: "Lists labels, creates one, edits it, then deletes it, on the repository the agent names. Fails loudly (gh's own exit code and message) if GitHub refuses any of it."
+version: 1.0.1
 definition:
   version: "v1"
   inputs:
@@ -21,7 +26,6 @@ definition:
       type: scm.github.cli
       params:
         integration_id: "{{ Install.integrations.repos.id }}"
-        repositories: ["{{ Inputs.repo }}"]
         # Inputs reach the script base64-encoded and are checked before use, so no
         # input can change the commands that run.
         command: |

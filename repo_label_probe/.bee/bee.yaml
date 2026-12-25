@@ -1,7 +1,7 @@
 schema: bee/v1
 name: repo_label_probe                  # canonical: snake_case, fixed forever
 display_name: Repo Label Probe
-version: 1.0.0
+version: 1.0.1
 description: Verifies that a task agent's repo-scoped GitHub access covers label operations (list, create, edit, delete) end to end, on exactly the repository its step declares.
 author: { name: Nudgebee }
 
