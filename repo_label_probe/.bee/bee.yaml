@@ -1,12 +1,13 @@
 schema: bee/v1
 name: repo_label_probe                  # canonical: snake_case, fixed forever
 display_name: Repo Label Probe
-version: 1.0.2
+version: 1.0.3
 description: Verifies that a task agent's repo-scoped GitHub access covers label operations (list, create, edit, delete) end to end, on exactly the repository its step declares.
 author: { name: Nudgebee }
 
 install:
-  scope: [environment]                  # no k8s/cloud account needed; it only touches GitHub
+  account_types: [k8s]                  # which kinds of account it can run on
+  max_accounts: 1                       # it works on a repository, not the account itself
 
 integrations:
   - id: repos
