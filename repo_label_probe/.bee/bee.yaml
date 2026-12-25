@@ -1,7 +1,7 @@
 schema: bee/v1
 name: repo_label_probe                  # canonical: snake_case, fixed forever
 display_name: Repo Label Probe
-version: 1.0.1
+version: 1.0.2
 description: Verifies that a task agent's repo-scoped GitHub access covers label operations (list, create, edit, delete) end to end, on exactly the repository its step declares.
 author: { name: Nudgebee }
 
@@ -23,12 +23,18 @@ settings:
     required: false
 
 output:                                 # summary, evidence and runs are built in
-  verdict: { enum: [label_access_ok, label_access_denied, error] }
+  # pending_approval: the probe automation paused for a person's approval and has not run yet —
+  # a normal state on a fresh install, not a failure. Distinct from error, so a run that is
+  # merely waiting is never reported as broken.
+  verdict: { enum: [label_access_ok, label_access_denied, pending_approval, error] }
 
 report:
   channel: report_channel
 
 budget:
-  max_tokens_per_run: 50000
+  # Generous on purpose: the probe automation pauses for approval the first time it runs on a
+  # new install, and the agent's own answer-format retry (one correction turn) both eat into
+  # this before the real work starts.
+  max_tokens_per_run: 150000
   max_runs_per_day: 20
   timeout: 5m
