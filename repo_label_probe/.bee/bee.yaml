@@ -6,7 +6,7 @@ description: Verifies that a task agent's repo-scoped GitHub access covers label
 author: { name: Nudgebee }
 
 install:
-  account_types: [k8s]                  # which kinds of account it can run on
+  account_types: [k8s, gcp]                  # which kinds of account it can run on
   max_accounts: 1                       # it works on a repository, not the account itself
 
 integrations:
